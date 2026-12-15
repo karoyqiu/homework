@@ -110,7 +110,7 @@ def main() -> None:
                         help="输出 PDF 路径（默认：output/multiplication_grade4.pdf）")
     parser.add_argument("--seed", type=int, default=None,
                         help="随机种子；相同种子生成相同题目（默认：每次随机）")
-    parser.add_argument("--copies", type=int, default=1,
+    parser.add_argument("--copies", "-n", type=int, default=1,
                         help="生成份数，须为正整数；各份题目在前、答案在后（默认：1）")
     args = parser.parse_args()
     if args.copies < 1:

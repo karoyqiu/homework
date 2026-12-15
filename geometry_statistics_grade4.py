@@ -958,7 +958,7 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("output/geometry_statistics_grade4.pdf"),
                         help="输出PDF路径（默认：output/geometry_statistics_grade4.pdf）")
     parser.add_argument("--seed", type=int, help="整批随机种子（默认：不固定）")
-    parser.add_argument("--copies", type=int, default=1, help="份数，须为正整数（默认：1）")
+    parser.add_argument("--copies", "-n", type=int, default=1, help="份数，须为正整数（默认：1）")
     args = parser.parse_args()
     if args.copies < 1:
         parser.error("--copies 必须是正整数")
