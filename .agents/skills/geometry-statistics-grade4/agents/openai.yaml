@@ -1,0 +1,4 @@
+interface:
+  display_name: 四年级几何与统计组卷
+policy:
+  allow_implicit_invocation: false
