@@ -64,14 +64,16 @@ def diff_options() -> list[tuple[str, int]]:
     return options
 
 
-def direct_expressions(rng: random.Random, count: int) -> list[tuple[str, int]]:
+def direct_expressions(rng: random.Random, count: int, *,
+                       paren_count: int | None = None) -> list[tuple[str, int]]:
     """两级运算可直接算结果的表达式；各数与结果均不超过 1000，除法整除。"""
     exprs: list[tuple[str, int]] = []
     seen: set[str] = set()
     patterns = ("a+b*c", "a*b-c", "a-b*c", "a+b/c", "a-b/c",
                 "(a+b)*c", "(a-b)*c", "(a+b)/c", "(a-b)/c", "a*(b-c)", "a*(b+c)")
     paren = {"(a+b)*c", "(a-b)*c", "(a+b)/c", "(a-b)/c", "a*(b-c)", "a*(b+c)"}
-    paren_count = min(3, count // 2)
+    if paren_count is None:
+        paren_count = min(3, count // 2)
     chosen = (rng.sample(patterns[5:], paren_count)
               + rng.choices(patterns[:5], k=count - paren_count))
     rng.shuffle(chosen)
