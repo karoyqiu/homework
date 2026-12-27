@@ -8,8 +8,9 @@
 
 import argparse
 import math
-from pathlib import Path
 import random
+import re
+from pathlib import Path
 
 import pymupdf
 
@@ -140,7 +141,8 @@ def direct_expressions(rng: random.Random, count: int) -> list[tuple[str, int]]:
 
 
 def missing_expressions(rng: random.Random, count: int) -> list[tuple[str, int]]:
-    """缺数填空：横线处填入未知数后等式成立，各数不超过 1000。"""
+    """缺数填空：横线处填入未知数后等式成立，各数不超过 1000；
+    除法算式中的除数为一位数，反推空格也不需要以两位数为除数的除法。"""
     blanks = rng.sample(range(5), count)
     exprs: list[tuple[str, int]] = []
     for kind in blanks:
@@ -165,6 +167,10 @@ def missing_expressions(rng: random.Random, count: int) -> list[tuple[str, int]]
             q = rng.randint(12, 1000 // c)
             a = rng.randint(2, q - 2)
             exprs.append((f"({a}+____)×{c}={q * c}", q - a))
+    for expr, _ in exprs:
+        # 求解空格所需的除法，除数（空格紧邻的已知乘数、除数）不得为两位数。
+        assert not re.search(r"____[×÷]\d{2}", expr) \
+            and not re.search(r"\d{2}÷____", expr), expr
     return exprs
 
 

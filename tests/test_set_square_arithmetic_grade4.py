@@ -119,6 +119,14 @@ class SectionTests(unittest.TestCase):
                         self.assertGreater(int(question["answer"]), 0)
                 self.assertTrue(2 <= paren_count <= 5)
 
+    def test_missing_blanks_need_no_two_digit_divisor(self):
+        """反推空格所需的除法，除数（空格紧邻的已知乘数、除数）不得为两位数。"""
+        for seed in range(200):
+            with self.subTest(seed=seed):
+                for expr, _ in module.missing_expressions(random.Random(seed), 3):
+                    self.assertNotRegex(expr, r"____[×÷]\d{2}")
+                    self.assertNotRegex(expr, r"\d{2}÷____")
+
     def test_seed_reproduces_worksheet(self):
         self.assertEqual(generate_worksheet(random.Random(42)),
                          generate_worksheet(random.Random(42)))
