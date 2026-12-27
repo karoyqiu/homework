@@ -1,6 +1,10 @@
-"""生成四年级四则混合运算填空练习及答案，输出 A4 PDF。"""
+"""生成四年级四则混合运算填空练习及答案，输出 A4 PDF。
+
+所有除法（含填入答案后）的除数均为一位数，反推空格也不需要以两位数为除数的除法。
+"""
 
 import argparse
+import ast
 from pathlib import Path
 import random
 
@@ -13,6 +17,18 @@ BLANK = "________"
 MARGIN = 17 * MM
 CONTENT_WIDTH = PAGE_WIDTH - 2 * MARGIN
 Problem = tuple[str, int]
+
+
+def _has_two_digit_divisor(expression: str, answer: int) -> bool:
+    """填入答案后，判断表达式中是否存在以两位数为除数的除法。"""
+    left = expression.split("=")[0].replace("____", str(answer))
+    tree = ast.parse(left.replace("×", "*").replace("÷", "/"), mode="eval")
+    for node in ast.walk(tree):
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+            divisor = eval(compile(ast.Expression(node.right), "<divisor>", "eval"))
+            if not 2 <= divisor <= 9:
+                return True
+    return False
 
 
 def generate_problems(rng: random.Random) -> list[Problem]:
@@ -30,10 +46,15 @@ def generate_problems(rng: random.Random) -> list[Problem]:
     rng.shuffle(direct)
 
     missing = missing_expressions(rng, 5)
-    divisor, quotient = rng.randint(3, 9), rng.randint(12, 45)
+    # 括号内结果与等号后结果均为一位数，保证填入答案后的除法、
+    # 以及反推空格时的除法（先算 d÷q 再加 offset）除数都不超过一位数。
+    divisor, quotient = rng.randint(3, 9), rng.randint(3, 9)
     offset = rng.randint(11, 99)
     missing.append((f"{divisor * quotient}÷(____-{offset})={quotient}", divisor + offset))
     rng.shuffle(missing)
+
+    for expression, answer in (*direct, *missing):
+        assert not _has_two_digit_divisor(expression, answer), expression
 
     problems = [(f"{expression}={BLANK}", answer) for expression, answer in direct]
     problems.extend((equation.replace("____", BLANK), answer) for equation, answer in missing)

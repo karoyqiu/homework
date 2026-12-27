@@ -1,4 +1,5 @@
 from pathlib import Path
+import ast
 import random
 import re
 import tempfile
@@ -24,6 +25,19 @@ class ArithmeticGrade4Tests(unittest.TestCase):
                 left, right = prompt.replace(BLANK, str(answer)).translate(
                     str.maketrans("×÷", "*/")).split("=")
                 self.assertEqual(eval(left), eval(right), prompt)
+
+    def test_divisors_are_single_digit(self):
+        """填入答案后每个除法的除数均为一位数；反推空格不需要两位数除法。"""
+        for seed in range(100):
+            for prompt, answer in generate_problems(random.Random(seed)):
+                self.assertNotRegex(prompt, r"________\s*[×÷]\s*\d{2}")
+                self.assertNotRegex(prompt, r"\d{2}\s*÷\s*________")
+                left = prompt.replace(BLANK, str(answer)).translate(
+                    str.maketrans("×÷", "*/")).split("=")[0]
+                for node in ast.walk(ast.parse(left, mode="eval")):
+                    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+                        divisor = eval(compile(ast.Expression(node.right), "<div>", "eval"))
+                        self.assertLessEqual(divisor, 9, prompt)
 
     def test_answers_share_page_with_questions_for_each_copy(self):
         rng = random.Random(42)
